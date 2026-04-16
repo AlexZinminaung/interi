@@ -14,7 +14,7 @@ const Hero = () => {
         >
             {/* clickable linke that jump to why choosing us section */}
             <a 
-            className=' absolute right-1/2 translate-x-1/2 top-9/12 text-xs w-14 aspect-square
+            className=' absolute right-1/2 translate-x-1/2 top-11/12 text-xs w-14 aspect-square z-20
                         bg-white/40 text-gray-700 backdrop-blur-2xl
                         flex justify-center items-center rounded-full
                       hover:bg-white/60 animate-bounce'
