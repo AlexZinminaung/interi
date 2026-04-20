@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import ProductBlock from './ProductBlock';
 
 
@@ -12,29 +12,58 @@ import { FaArrowLeft } from "react-icons/fa";
 import { FaArrowRight } from "react-icons/fa";
 
 
+// import data form api
+import { chairs, beds, sofas, lamps } from '../database/db';
+
 // use gsap plugIn
 gsap.registerPlugin(useGSAP);
 gsap.registerPlugin(ScrollTrigger) 
+
+
+// types
+type Product = {
+    id: number,
+    name: string,
+    type: string,
+    rating: number,
+    price: number,
+    imgUrl: string
+}
 
 
 const BestSelling = () => {
 
     const [index, setIndex] = useState<number>(0); // this index is to track desktop view
     const [option, setOption] = useState<string>("chair")
-
+    const [products, setProducts] = useState<Product[]>([])
+    // using gsap
     const container = useRef<HTMLDivElement | null>(null);
 
     useGSAP(() => {
+        if (products.length == 0) return;
+
         gsap.fromTo('.product', 
             { opacity: 0, yPercent: -10}, 
             { opacity: 1, yPercent: 0,
                 scrollTrigger: {
                     trigger: container.current,
                 }, 
-                duration: 1, 
-                stagger: { each: 0.2, from: 'start'}}
+                stagger: { each: 0.1, from: 'start'}}
         )
-    }, { scope: container})
+    }, {dependencies: [products, option], scope: container})
+
+    // fetching data using useEffect
+    const fetchProducts: () => void = async () => {
+        
+        const response = [ ...chairs, ...beds, ...sofas, ...lamps];
+        console.log(response);
+        setProducts(response);
+    }
+
+    useEffect(() => {
+        fetchProducts();
+    }, [])
+
 
     // state functions
 
@@ -89,8 +118,8 @@ const BestSelling = () => {
 
                     <li>
                         <button 
-                            onClick={() => {handleClickOption('beds')}} 
-                            className={`p-1 sm:p-2 rounded-full ${option == 'beds' && 'bg-white'}`}>
+                            onClick={() => {handleClickOption('bed')}} 
+                            className={`p-1 sm:p-2 rounded-full ${option == 'bed' && 'bg-white'}`}>
                                 Beds
                         </button>
                     </li>
@@ -128,27 +157,42 @@ const BestSelling = () => {
                 
                 <div ref={container} className=' w-[90%] overflow-x-hidden'>
                     {/* Products slider viewport  for desktop*/}
-                    <div className='hidden md:flex gap-3 transition-all duration-300' style={{ transform: `translateX(-${index * 25}%)` }}>
+                    <div className='hidden md:flex gap-3 transition-all duration-300' style={{ transform: `translateX(-${index * 25}%)` }}>   
+                        {
+                            products
+                            .filter( product => product.type === option)
+                            .map( product => {
+                                return (
+                                    <ProductBlock 
+                                        key={product.type + product.id}
+                                        id={product.id} 
+                                        name={product.name} 
+                                        type={product.type} 
+                                        rating={product.rating} 
+                                        price={product.price} 
+                                        imgUrl={product.imgUrl}/>
 
-                        <ProductBlock title={"Item 1"}/>    
-                        <ProductBlock title={"Item 2"}/>  
-                        <ProductBlock title={"Item 3"}/>   
-                        <ProductBlock title={"Item 4"}/>   
-                        <ProductBlock title={"Item 5"}/>   
-                        <ProductBlock title={"Item 6"}/>   
-                        <ProductBlock title={"Item 7"}/>    
+                                )})
+                        }
                     </div>
-                
                     {/* Products slider viewport  for desktop*/}
                     <div className='flex md:hidden gap-1 transition-all duration-300' style={{ transform: `translateX(-${index * 50}%)` }}>
+                        {
+                            products
+                            .filter( product => product.type === option)
+                            .map( product => {
+                                return (
+                                    <ProductBlock 
+                                        key={product.type + product.id}
+                                        id={product.id} 
+                                        name={product.name} 
+                                        type={product.type} 
+                                        rating={product.rating} 
+                                        price={product.price} 
+                                        imgUrl={product.imgUrl}/>
 
-                        <ProductBlock title={"Item 1"}/>    
-                        <ProductBlock title={"Item 2"}/>  
-                        <ProductBlock title={"Item 3"}/>   
-                        <ProductBlock title={"Item 4"}/>   
-                        <ProductBlock title={"Item 5"}/>   
-                        <ProductBlock title={"Item 6"}/>   
-                        <ProductBlock title={"Item 7"}/>    
+                                )})
+                        }   
                     </div>
                 </div>
 
